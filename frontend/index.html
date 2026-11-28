@@ -12,6 +12,14 @@
         <header>
             <h1>What'd Ya Say?</h1>
             <p>Think you know what these idioms mean?</p>
+            <button
+                id="sound-toggle-button"
+                class="sound-toggle-button"
+                type="button"
+                aria-pressed="true"
+            >
+                Sound: On
+            </button>
         </header>
 
         <!-- Main Menu -->
@@ -82,6 +90,8 @@
                     <h2>Game Complete!</h2>
                     <p id="final-score"></p>
                     <p id="final-percentage"></p>
+
+                    <div id="incorrect-review"></div>
                 </div>
 
                 <button id="next-button" class="hidden">

@@ -1,6 +1,16 @@
 
 const API_BASE_URL = "http://127.0.0.1:5000/api";
 
+// Language flags
+const LANGUAGE_FLAGS = {
+    es: "🇪🇸",
+    fr: "🇫🇷",
+    de: "🇩🇪",
+    it: "🇮🇹",
+    ja: "🇯🇵",
+    pt: "🇵🇹"
+};
+
 // Screen elements
 const menuScreen = document.getElementById("menu-screen");
 const languageScreen = document.getElementById("language-screen");
@@ -10,6 +20,7 @@ const gameScreen = document.getElementById("game-screen");
 // Menu elements
 const regularGameButton = document.getElementById("regular-game-button");
 const dailyChallengeButton = document.getElementById("daily-challenge-button");
+const soundToggleButton = document.getElementById("sound-toggle-button");
 
 // Language and difficulty elements
 const languageOptions = document.getElementById("language-options");
@@ -33,6 +44,7 @@ const questionContent = document.getElementById("question-content");
 const finalResults = document.getElementById("final-results");
 const finalScore = document.getElementById("final-score");
 const finalPercentage = document.getElementById("final-percentage");
+const incorrectReview = document.getElementById("incorrect-review");
 
 // Game state
 let languages = [];
@@ -44,6 +56,112 @@ let score = 0;
 let answered = false;
 let gameMode = "regular";
 let gameFinished = false;
+let incorrectAnswers = [];
+
+// Sound state
+let soundEnabled = true;
+let audioContext = null;
+
+
+// Prepare the audio system after a user interaction
+function prepareAudio() {
+    if (!soundEnabled) {
+        return;
+    }
+
+    const AudioContextClass =
+        window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextClass) {
+        return;
+    }
+
+    try {
+        if (!audioContext) {
+            audioContext = new AudioContextClass();
+        }
+
+        if (audioContext.state === "suspended") {
+            audioContext.resume();
+        }
+    } catch (error) {
+        // The game continues normally if audio is unavailable.
+    }
+}
+
+
+// Play a sound based on whether the answer was correct
+function playAnswerSound(isCorrect) {
+    if (!soundEnabled) {
+        return;
+    }
+
+    prepareAudio();
+
+    if (!audioContext) {
+        return;
+    }
+
+    const playSound = function () {
+        if (!soundEnabled) {
+            return;
+        }
+
+        const now = audioContext.currentTime;
+        const oscillator = audioContext.createOscillator();
+        const volume = audioContext.createGain();
+
+        if (isCorrect) {
+            // Short, two-tone success sound
+            oscillator.type = "sine";
+            oscillator.frequency.setValueAtTime(660, now);
+            oscillator.frequency.setValueAtTime(880, now + 0.13);
+        } else {
+            // Subtle, descending incorrect-answer sound
+            oscillator.type = "triangle";
+            oscillator.frequency.setValueAtTime(220, now);
+            oscillator.frequency.setValueAtTime(165, now + 0.15);
+        }
+
+        const duration = isCorrect ? 0.3 : 0.25;
+
+        volume.gain.setValueAtTime(0.0001, now);
+        volume.gain.exponentialRampToValueAtTime(0.12, now + 0.02);
+        volume.gain.exponentialRampToValueAtTime(
+            0.0001,
+            now + duration
+        );
+
+        oscillator.connect(volume);
+        volume.connect(audioContext.destination);
+
+        oscillator.start(now);
+        oscillator.stop(now + duration);
+    };
+
+    if (audioContext.state === "suspended") {
+        audioContext.resume().then(playSound).catch(function () {
+            // Ignore audio errors so they do not interrupt the game.
+        });
+    } else {
+        playSound();
+    }
+}
+
+
+// Toggle sound on or off
+function toggleSound() {
+    soundEnabled = !soundEnabled;
+
+    if (soundEnabled) {
+        soundToggleButton.textContent = "Sound: On";
+        soundToggleButton.setAttribute("aria-pressed", "true");
+        prepareAudio();
+    } else {
+        soundToggleButton.textContent = "Sound: Off";
+        soundToggleButton.setAttribute("aria-pressed", "false");
+    }
+}
 
 
 // Show one screen and hide the others
@@ -80,7 +198,8 @@ function showLanguages() {
     for (const language of languages) {
         const button = document.createElement("button");
 
-        button.textContent = language.name;
+        button.textContent =
+            `${LANGUAGE_FLAGS[language.code] || ""} ${language.name}`;
         button.classList.add("language-button");
 
         button.addEventListener("click", function () {
@@ -164,12 +283,14 @@ function startGame(loadedQuestions, mode) {
     score = 0;
     answered = false;
     gameFinished = false;
+    incorrectAnswers = [];
 
     showScreen(gameScreen);
 
     finalResults.classList.add("hidden");
     questionContent.classList.remove("hidden");
     nextButton.classList.add("hidden");
+    incorrectReview.innerHTML = "";
 
     renderQuestion();
 }
@@ -182,12 +303,16 @@ function renderQuestion() {
     answered = false;
 
     if (gameMode === "daily") {
-        languageName.textContent = question.language_name;
+        languageName.textContent =
+            `${LANGUAGE_FLAGS[question.language_code] || ""} ${question.language_name}`;
+
         difficultyName.textContent =
             question.difficulty.charAt(0).toUpperCase() +
             question.difficulty.slice(1);
     } else {
-        languageName.textContent = selectedLanguage.name;
+        languageName.textContent =
+            `${LANGUAGE_FLAGS[selectedLanguage.code] || ""} ${selectedLanguage.name}`;
+
         difficultyName.textContent =
             selectedDifficulty.charAt(0).toUpperCase() +
             selectedDifficulty.slice(1);
@@ -213,11 +338,48 @@ function renderQuestion() {
         button.classList.add("answer-button");
 
         button.addEventListener("click", function () {
+            prepareAudio();
             submitAnswer(option.id, button);
         });
 
         answerOptions.appendChild(button);
     }
+}
+
+
+// Save an incorrectly answered question for the results screen
+function saveIncorrectAnswer(question, selectedOptionId, result) {
+    const selectedOption = question.choices.find(
+        option => option.id === selectedOptionId
+    );
+
+    const correctOption = question.choices.find(
+        option => option.id === result.correct_option_id
+    );
+
+    let currentLanguageCode;
+    let currentLanguageName;
+
+    if (gameMode === "daily") {
+        currentLanguageCode = question.language_code;
+        currentLanguageName = question.language_name;
+    } else {
+        currentLanguageCode = selectedLanguage.code;
+        currentLanguageName = selectedLanguage.name;
+    }
+
+    incorrectAnswers.push({
+        languageCode: currentLanguageCode,
+        languageName: currentLanguageName,
+        phrase: question.phrase,
+        selectedAnswer: selectedOption
+            ? selectedOption.text
+            : "Unknown",
+        correctAnswer: correctOption
+            ? correctOption.text
+            : "Unknown",
+        explanation: result.explanation
+    });
 }
 
 
@@ -269,7 +431,15 @@ async function submitAnswer(selectedOptionId, selectedButton) {
         } else {
             selectedButton.classList.add("incorrect");
             feedback.innerHTML = "<p>Incorrect!</p>";
+
+            saveIncorrectAnswer(
+                question,
+                selectedOptionId,
+                result
+            );
         }
+
+        playAnswerSound(result.correct);
 
         const explanation = document.createElement("p");
         explanation.textContent = result.explanation;
@@ -291,6 +461,78 @@ async function submitAnswer(selectedOptionId, selectedButton) {
 }
 
 
+// Add a labeled line to the incorrect-answer review
+function addReviewLine(container, label, value) {
+    const paragraph = document.createElement("p");
+    const strong = document.createElement("strong");
+
+    strong.textContent = `${label}: `;
+    paragraph.appendChild(strong);
+
+    const text = document.createTextNode(value);
+    paragraph.appendChild(text);
+
+    container.appendChild(paragraph);
+}
+
+
+// Display all incorrectly answered questions
+function displayIncorrectReview() {
+    incorrectReview.innerHTML = "";
+
+    const reviewHeading = document.createElement("h3");
+    reviewHeading.textContent = "Review Incorrect Answers";
+    incorrectReview.appendChild(reviewHeading);
+
+    if (incorrectAnswers.length === 0) {
+        const perfectMessage = document.createElement("p");
+        perfectMessage.classList.add("perfect-score-message");
+        perfectMessage.textContent =
+            "Perfect score! You answered every question correctly!";
+        incorrectReview.appendChild(perfectMessage);
+        return;
+    }
+
+    for (let i = 0; i < incorrectAnswers.length; i++) {
+        const answer = incorrectAnswers[i];
+
+        const reviewCard = document.createElement("div");
+        reviewCard.classList.add("incorrect-review-item");
+
+        const questionHeading = document.createElement("h4");
+        questionHeading.textContent =
+            `Question ${i + 1}: ${LANGUAGE_FLAGS[answer.languageCode] || ""} ${answer.languageName}`;
+
+        reviewCard.appendChild(questionHeading);
+
+        const phrase = document.createElement("p");
+        phrase.classList.add("review-phrase");
+        phrase.textContent = answer.phrase;
+        reviewCard.appendChild(phrase);
+
+        addReviewLine(
+            reviewCard,
+            "Your answer",
+            answer.selectedAnswer
+        );
+
+        addReviewLine(
+            reviewCard,
+            "Correct answer",
+            answer.correctAnswer
+        );
+
+        addReviewLine(
+            reviewCard,
+            "Explanation",
+            answer.explanation
+        );
+
+        incorrectReview.appendChild(reviewCard);
+    }
+}
+
+
 // Display the final results
 function showResults() {
     gameFinished = true;
@@ -303,6 +545,8 @@ function showResults() {
     const percentage = Math.round((score / questions.length) * 100);
 
     finalPercentage.textContent = `Accuracy: ${percentage}%`;
+
+    displayIncorrectReview();
 
     nextButton.textContent = "Back to Menu";
     nextButton.classList.remove("hidden");
@@ -318,6 +562,7 @@ function returnToMenu() {
     score = 0;
     answered = false;
     gameFinished = false;
+    incorrectAnswers = [];
 
     showScreen(menuScreen);
 }
@@ -352,6 +597,8 @@ regularGameButton.addEventListener("click", function () {
 });
 
 dailyChallengeButton.addEventListener("click", startDailyChallenge);
+
+soundToggleButton.addEventListener("click", toggleSound);
 
 languageBackButton.addEventListener("click", function () {
     showScreen(menuScreen);

@@ -11,11 +11,16 @@ body {
     color: #333;
     min-height: 100vh;
     padding: 30px 15px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 .container {
+    width: 100%;
     max-width: 750px;
-    margin: 0 auto;
+    margin: auto;
 }
 
 header {
@@ -34,12 +39,28 @@ header p {
     font-size: 1.1rem;
 }
 
+.sound-toggle-button {
+    margin-top: 15px;
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    background-color: #e5e5e5;
+    color: #333;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+.sound-toggle-button:hover {
+    background-color: #d5d5d5;
+}
+
 section {
     background-color: white;
     padding: 30px;
     border-radius: 12px;
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
     margin-bottom: 20px;
+    text-align: center;
 }
 
 section h2 {
@@ -148,9 +169,10 @@ section h2 {
 
 .question-info {
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
+    align-items: center;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 10px 20px;
     margin-bottom: 25px;
     color: #666;
     font-size: 0.9rem;
@@ -233,6 +255,52 @@ section h2 {
     font-size: 1.1rem;
 }
 
+/* Incorrect answer review */
+
+#incorrect-review {
+    margin-top: 30px;
+    text-align: left;
+}
+
+#incorrect-review h3 {
+    text-align: center;
+    color: #4b57c5;
+    margin-bottom: 20px;
+}
+
+.incorrect-review-item {
+    background-color: #f4f6fb;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    border-left: 4px solid #f0a0a6;
+}
+
+.incorrect-review-item h4 {
+    color: #4b57c5;
+    margin-bottom: 12px;
+    font-size: 1rem;
+}
+
+.incorrect-review-item p {
+    font-size: 0.95rem !important;
+    line-height: 1.5;
+    margin: 8px 0 !important;
+}
+
+.review-phrase {
+    font-weight: bold;
+    font-size: 1.1rem !important;
+    color: #333;
+}
+
+.perfect-score-message {
+    text-align: center;
+    color: #278344;
+    font-weight: bold;
+    padding: 15px;
+}
+
 #next-button {
     margin-top: 20px;
     padding: 13px 25px;
@@ -265,9 +333,14 @@ section h2 {
 
     .question-info {
         flex-direction: column;
+        gap: 8px;
     }
 
     #idiom {
         font-size: 1.5rem;
+    }
+
+    .incorrect-review-item {
+        padding: 15px;
     }
 }
