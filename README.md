@@ -2,46 +2,114 @@
 
 ## Project Goal
 
-What'd Ya Say? is a trivia game in which players get to test their knowledge on determining the real meaning of the phrases used in different languages. Players are shown literal translations of the phrase along with choices and are able to learn new phrases through a fun game experience.
+What'd Ya Say? is a multilingual idiom trivia game. Players test their knowledge by guessing the real meanings of phrases from different languages. Each question presents an idiom, its literal translation, and four possible meanings. Players receive feedback and explanations after answering.
 
-## MVP Scope (Version 1.0)
+## Features
 
-The initial version will include:
-
-1. **Language Selection:** Allow users to choose a language, such as Spanish, French, or German.
-2. **Multiple-Choice Questions:** Display unusual phrases and their literal translations with four possible answers.
-3. **Answer Validation:** Check whether the user's selected answer is correct.
-4. **Scoring System:** Award points for correct answers.
-5. **Explanations:** Provide the actual meaning and context behind each phrase.
-6. **Final Results:** Display the user's total score after completing the questions.
-
-Questions will be stored in a JSON file containing phrases, translations, answer choices, correct answers, and explanations.
-
-## Future Plans (Version 2.0+)
-
-1. **User Accounts and Profiles:** Allow users to create accounts and save their progress.
-2. **Global Leaderboard:** Let players compare scores and compete with others.
-3. **Daily Challenges:** Introduce a new set of questions every day.
-4. **Streak Tracking:** Track consecutive days of gameplay to encourage regular participation.
-5. **Expanded Language Collection:** Add more languages, dialects, slang, and culturally specific expressions.
-6. **AI-Generated Questions:** Explore using an AI API to dynamically generate questions and explanations.
+- **Six Languages:** Spanish, French, German, Italian, Japanese, and Portuguese.
+- **Regular Game:** Choose a language and play a three-question game.
+- **Difficulty Levels:** Choose Easy, Medium, or Hard.
+- **Multiple-Choice Questions:** Four possible answers for each idiom.
+- **Answer Validation:** Answers are checked by the Flask backend.
+- **Scoring:** Earn one point for each correct answer.
+- **Explanations:** Learn the actual meaning and context of each idiom.
+- **Final Results:** View your score and accuracy after completing a game.
+- **Daily Challenge:** Play ten questions drawn from multiple languages and difficulty levels. The challenge is consistent for a given date.
 
 ## Tech Stack
 
 **Frontend:**
-- HTML5 – Website structure.
-- CSS3 – Styling and layout.
-- JavaScript – Game interactions and score updates.
-- Fetch API – Communication with the backend.
+- HTML5
+- CSS3
+- JavaScript
+- Fetch API
 
 **Backend:**
-- Python 3 – Application logic and answer validation.
-- Flask – Backend framework and API endpoints.
+- Python 3
+- Flask
+- Flask-CORS
 
 **Data Storage:**
-- JSON – Stores questions, translations, answers, and explanations.
+- JSON
 
-**Development Tools:**
-- VS Code – Code editor.
-- Git and GitHub – Version control and repository hosting.
-- Postman – Testing API endpoints.
+## Project Structure
+
+```text
+What-d-You-Say-/
+├── backend/
+│   └── app.py
+├── data/
+│   └── questions.json
+├── frontend/
+│   ├── index.html
+│   ├── script.js
+│   └── style.css
+├── requirements.txt
+└── README.md
+```
+
+## Installation and Setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/reyprash/What-d-You-Say-.git
+cd What-d-You-Say-
+```
+
+### 2. Create and activate a virtual environment
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+## Running the Application
+
+The application requires two local servers running simultaneously.
+
+### 1. Start the Flask backend
+
+In the first terminal, from the project directory, run:
+
+```bash
+python3 backend/app.py
+```
+
+The backend runs at `http://127.0.0.1:5000`.
+
+Keep this terminal open while playing.
+
+### 2. Start the frontend
+
+Open a second terminal, navigate to the project directory, and run:
+
+```bash
+python3 -m http.server 8001 --directory frontend
+```
+
+The frontend runs at `http://127.0.0.1:8001`.
+
+Keep this terminal open as well.
+
+### 3. Play the game
+
+Open `http://127.0.0.1:8001` in your browser.
+
+You can now choose Regular Game or Daily Challenge.
+
+To stop either server, press `Control + C` in its terminal.
+
+## Future Plans
+
+- User accounts and profiles
+- Global leaderboard
+- Streak tracking
+- Expanded language collection, including dialects and slang
+- AI-generated questions and explanations
