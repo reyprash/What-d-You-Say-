@@ -202,7 +202,7 @@ What-d-You-Say-/
 - [x] Add backend answer validation.
 - [x] Display answer feedback and explanations.
 - [x] Implement scoring and final results.
-- [x] Add incorrect-answer review.
+- [x] **Add incorrect-answer review. – This was the "scheduled" change that I had time to make**
 - [x] Add sound effects and a sound toggle.
 - [x] Add language flags.
 - [x] Test the application locally.
