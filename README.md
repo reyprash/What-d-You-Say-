@@ -217,4 +217,4 @@ What-d-You-Say-/
 
 ## Demo
 
-Video walkthrough: Coming soon.
+[![Video Walkthrough: ](https://youtu.be/SXq8ofYN0aU)](https://youtu.be/SXq8ofYN0aU)
