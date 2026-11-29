@@ -23,9 +23,7 @@ At the end of a game, players see their final score and accuracy and can review 
 
 ### System Flowchart
 
-The diagram below illustrates the application's frontend, backend, data storage, and gameplay flow.
-
-![What'd Ya Say? System Flowchart](docs/system-flowchart.png)
+The diagram attached labeled "WhatdyasayFlowchart.png illustrates the application's frontend, backend, data storage, and gameplay flow.
 
 ## Features
 
